@@ -172,8 +172,6 @@ let quickActionTransaction = 0;
 let quickActionBlockingToken = 0;
 let quickPresetWaitCancel = null;
 let quickActionMenu = null;
-let quickActionHead = null;
-let quickActionList = null;
 let quickActionPopper = null;
 let quickActionPlacementPopup = null;
 let quickActionObserver = null;
@@ -579,8 +577,7 @@ function initializeSettings() {
     const value = extension_settings[MODULE_NAME];
     const storedVersion = Number(value.schemaVersion || 0);
     if (storedVersion > SCHEMA_VERSION) {
-        toastr.error('api快捷工具 数据来自更高版本。当前扩展保持停用以避免损坏配置。');
-        return false;
+        toastr.warning('api快捷工具 检测到来自更高版本的数据，已按兼容模式继续加载。');
     }
 
     if (!value.migratedFromCustomOpenAIProfiles) {
@@ -682,11 +679,11 @@ function keyExposureGuidance() {
         };
     }
     return {
-        warning: '请在 config.yaml 中将 allowKeysExposure 设置为 true，然后重启 SillyTavern；使用 SillyDroid 安卓客户端时，可直接在宿主设置中打开同名开关。',
+        warning: '请在 config.yaml 中将 allowKeysExposure 设置为 true，然后重启 SillyTavern。',
         title: '允许查看已保存密钥',
         intro: '编辑 SillyTavern 的 config.yaml：',
         code: 'allowKeysExposure: true',
-        steps: ['修改后重启 SillyTavern', 'SillyDroid：宿主设置 → 日志、限流与备份 → 打开「允许通过 API 暴露密钥」'],
+        steps: ['修改后重启 SillyTavern'],
     };
 }
 
@@ -704,26 +701,26 @@ function toolbarHtml() {
             <div class="quicker-api__title">
                 <button id="quicker_api_toggle" class="quicker-api__toggle" type="button" aria-expanded="true" aria-controls="quicker_api_body" title="收起 api快捷工具">
                     <span class="quicker-api__brand"><i class="fa-solid fa-bolt"></i> api快捷工具</span>
-                    <i class="fa-solid fa-chevron-up quicker-api__chevron" aria-hidden="true"></i>
                     <span id="quicker_api_summary" class="quicker-api__summary"></span>
                     <span class="quicker-api__native-hint">已切回原生界面</span>
+                    <i class="fa-solid fa-chevron-up quicker-api__chevron" aria-hidden="true"></i>
                 </button>
-                <div class="quicker-api__title-switches">
-                    <label class="quicker-api__switch quicker-api__switch--sm quicker-api__mode-switch" for="quicker_api_mode" title="关闭后切回 SillyTavern 原生界面">
-                        <input id="quicker_api_mode" class="quicker-api__switch-input" type="checkbox" role="switch" checked />
-                        <span class="quicker-api__switch-track" aria-hidden="true"><span class="quicker-api__switch-thumb"></span></span>
-                        <span class="quicker-api__switch-label">插件启用</span>
-                    </label>
-                </div>
+                <label class="quicker-api__switch quicker-api__native-switch" for="quicker_api_native_toggle" title="开启后显示酒馆原生的 API 设置（连接配置 / API 类型 / 聊天补全来源）">
+                    <input id="quicker_api_native_toggle" class="quicker-api__switch-input" type="checkbox" role="switch" />
+                    <span class="quicker-api__switch-track" aria-hidden="true"><span class="quicker-api__switch-thumb"></span></span>
+                    <span class="quicker-api__switch-label">酒馆原生设置</span>
+                </label>
+                <label class="quicker-api__switch quicker-api__mode-switch" for="quicker_api_mode" title="关闭后切回 SillyTavern 原生界面">
+                    <input id="quicker_api_mode" class="quicker-api__switch-input" type="checkbox" role="switch" checked />
+                    <span class="quicker-api__switch-track" aria-hidden="true"><span class="quicker-api__switch-thumb"></span></span>
+                    <span class="quicker-api__switch-label">插件启用</span>
+                </label>
             </div>
             <div id="quicker_api_body">
             <div class="quicker-api__field quicker-api__profile-field">
                 <label for="quicker_api_profile_select">配置</label>
-                <div class="quicker-api__row quicker-api__profile-select-row">
+                <div class="quicker-api__row">
                     <select id="quicker_api_profile_select" class="text_pole" aria-label="API 配置"></select>
-                </div>
-                <span class="quicker-api__caption">操作</span>
-                <div class="quicker-api__row quicker-api__profile-actions-row">
                     <button id="quicker_api_new" class="menu_button quicker-api__icon-button" type="button" title="新增 API 设置" aria-label="新增 API 设置"><i class="fa-solid fa-plus"></i></button>
                     <button id="quicker_api_save" class="menu_button quicker-api__icon-button quicker-api__save-button" type="button" title="保存 API 设置" aria-label="保存 API 设置"><i class="fa-solid fa-floppy-disk"></i></button>
                     <button id="quicker_api_rename" class="menu_button quicker-api__icon-button" type="button" title="重命名 API 设置" aria-label="重命名 API 设置"><i class="fa-solid fa-pen"></i></button>
@@ -733,11 +730,6 @@ function toolbarHtml() {
                     <button id="quicker_api_import" class="menu_button quicker-api__text-button" type="button" title="从备份文件恢复配置、密钥与搭配方案" aria-label="导入备份"><i class="fa-solid fa-upload"></i><span class="quicker-api__desktop-label">导入备份</span></button>
                     <button id="quicker_api_delete" class="menu_button quicker-api__icon-button quicker-api__delete-button" type="button" title="删除 API 设置" aria-label="删除 API 设置"><i class="fa-solid fa-trash"></i></button>
                 </div>
-            </div>
-            <div class="quicker-api__field quicker-api__model-field">
-                <label>模型</label>
-                <span class="quicker-api__caption quicker-api__model-caption">选择</span>
-                <div id="quicker_api_model_control" class="quicker-api__row"></div>
             </div>
             <div class="quicker-api__field">
                 <label for="quicker_api_format">格式</label>
@@ -766,11 +758,15 @@ function toolbarHtml() {
                     <div class="quicker-api__key-actions">
                         <span id="quicker_api_key_help" class="fa-solid fa-circle-question note-link-span quicker-api__key-help" tabindex="0" role="button" aria-label="查看密钥明文权限说明" aria-describedby="quicker_api_key_help_tooltip"></span>
                         <aside id="quicker_api_key_help_tooltip" class="quicker-api__key-help-tooltip" role="tooltip">${keyExposureHelpHtml()}</aside>
-                        <button id="quicker_api_reveal_key" class="menu_button" type="button" title="显示或隐藏密码" aria-label="显示或隐藏密码"><i class="fa-solid fa-eye-slash"></i><span>显示</span></button>
-                        <button id="quicker_api_copy_key" class="menu_button" type="button" title="复制密钥" aria-label="复制密钥"><i class="fa-solid fa-copy"></i><span>复制</span></button>
-                        <div id="quicker_api_native_key_manager" class="menu_button manage-api-keys" title="管理 API 密钥" aria-label="管理 API 密钥" data-i18n="[title]管理 API 密钥" data-key="api_key_custom"><i class="fa-solid fa-key"></i><span>管理</span></div>
+                        <button id="quicker_api_reveal_key" class="menu_button" type="button" title="显示或隐藏密码" aria-label="显示或隐藏密码"><i class="fa-solid fa-eye-slash"></i></button>
+                        <button id="quicker_api_copy_key" class="menu_button" type="button" title="复制密钥" aria-label="复制密钥"><i class="fa-solid fa-copy"></i></button>
+                        <div id="quicker_api_native_key_manager" class="menu_button fa-solid fa-key fa-fw manage-api-keys" title="管理 API 密钥" aria-label="管理 API 密钥" data-i18n="[title]管理 API 密钥" data-key="api_key_custom"></div>
                     </div>
                 </div>
+            </div>
+            <div class="quicker-api__field quicker-api__model-field">
+                <label>模型</label>
+                <div id="quicker_api_model_control" class="quicker-api__row"></div>
             </div>
             <div class="quicker-api__field quicker-api__parameters-field">
                 <label>参数</label>
@@ -781,7 +777,6 @@ function toolbarHtml() {
                         <span class="quicker-api__switch-track" aria-hidden="true"><span class="quicker-api__switch-thumb"></span></span>
                         <span class="quicker-api__switch-label">联动预设</span>
                     </label>
-                    <button class="menu_button quicker-api__manage-actions" type="button" title="搭配方案：把模型与预设绑定"><i class="fa-solid fa-link"></i><span class="quicker-api__desktop-label">搭配方案</span><span class="quicker-api__mobile-label">搭配</span></button>
                 </div>
             </div>
             <div id="quicker_api_status" class="quicker-api__status"></div>
@@ -795,7 +790,7 @@ function toolbarHtml() {
 // left expanded. Nodes are only moved (never removed), so native handlers keep
 // working; expanding restores them in place.
 function setupNativeCollapse() {
-    if (document.getElementById('quicker_api_native_collapse')) return;
+    if (document.getElementById('quicker_api_native_collapse_body')) return;
     const rmApiBlock = document.getElementById('rm_api_block');
     if (!rmApiBlock) return;
 
@@ -816,7 +811,7 @@ function setupNativeCollapse() {
 }
 
 function buildNativeCollapse() {
-    if (document.getElementById('quicker_api_native_collapse')) return;
+    if (document.getElementById('quicker_api_native_collapse_body')) return;
     const rmApiBlock = document.getElementById('rm_api_block');
     const openaiApi = document.getElementById('openai_api');
     const quickApi = document.getElementById('quicker_api');
@@ -842,97 +837,38 @@ function buildNativeCollapse() {
     }
     if (!nodesToFold.length) return;
 
-    const collapse = document.createElement('div');
-    collapse.id = 'quicker_api_native_collapse';
-    collapse.className = 'quicker-api__native-collapse';
-
-    // The switch lives in the panel title row next to 插件启用; the collapse
-    // element below only carries the folded native settings.
-    const title = quickApi.querySelector('.quicker-api__title');
-    if (!title) return;
-
-    const toggle = document.createElement('label');
-    toggle.className = 'quicker-api__switch quicker-api__switch--sm quicker-api__native-collapse-switch';
-    toggle.htmlFor = 'quicker_api_native_collapse_input';
-    toggle.title = '展开或折叠上方的 SillyTavern 原生 API 设置';
-
-    const input = document.createElement('input');
-    input.id = 'quicker_api_native_collapse_input';
-    input.type = 'checkbox';
-    input.role = 'switch';
-    input.className = 'quicker-api__switch-input';
-    input.setAttribute('aria-controls', 'quicker_api_native_collapse_body');
-
-    const track = document.createElement('span');
-    track.className = 'quicker-api__switch-track';
-    track.setAttribute('aria-hidden', 'true');
-    const thumb = document.createElement('span');
-    thumb.className = 'quicker-api__switch-thumb';
-    track.appendChild(thumb);
-
-    const label = document.createElement('span');
-    label.className = 'quicker-api__switch-label';
-    label.textContent = '酒馆设置';
-    toggle.append(input, track, label);
-
     const body = document.createElement('div');
     body.id = 'quicker_api_native_collapse_body';
     body.className = 'quicker-api__native-collapse-body';
     body.hidden = true;
     nodesToFold.forEach(node => body.appendChild(node));
+    rmApiBlock.insertBefore(body, rmApiBlock.firstElementChild);
 
-    collapse.appendChild(body);
-    rmApiBlock.insertBefore(collapse, rmApiBlock.firstElementChild);
-    const switchGroup = title.querySelector('.quicker-api__title-switches');
-    (switchGroup || title).appendChild(toggle);
+    const switchInput = document.getElementById('quicker_api_native_toggle');
+    if (!switchInput) return;
 
     const render = () => {
-        input.checked = !body.hidden;
+        body.hidden = !switchInput.checked;
+        switchInput.closest('label')?.setAttribute('aria-expanded', String(switchInput.checked));
     };
-    input.addEventListener('change', () => {
-        body.hidden = !input.checked;
+    switchInput.addEventListener('change', () => {
+        render();
         try {
-            globalThis.localStorage.setItem(NATIVE_COLLAPSED_STORAGE_KEY, body.hidden ? '1' : '0');
+            globalThis.localStorage.setItem(NATIVE_COLLAPSED_STORAGE_KEY, switchInput.checked ? '0' : '1');
         } catch {
             // Folding must still work even if the browser refuses persistence.
         }
     });
 
-    // Collapsed by default; once expanded the choice is remembered. 原生界面模式下
-    // 必须展开：插件面板已隐藏，原生设置再折叠，API 页面就只剩标题行。
-    let collapsed = true;
+    // Collapsed by default; once expanded the choice is remembered.
+    let expanded = false;
     try {
-        collapsed = globalThis.localStorage.getItem(NATIVE_COLLAPSED_STORAGE_KEY) !== '0';
+        expanded = globalThis.localStorage.getItem(NATIVE_COLLAPSED_STORAGE_KEY) === '0';
     } catch {
         // Storage may be blocked; fall back to the default (collapsed).
     }
-    if (settings()?.nativeUi) collapsed = false;
-    body.hidden = collapsed;
+    switchInput.checked = expanded;
     render();
-}
-
-// 插件面板不可见时（原生界面模式、或当前补全源不受支持），折叠的原生设置会让
-// API 页面变空。expanded=true 立刻展开；persist 才会改写用户记住的折叠偏好。
-function applyNativeCollapseState(expanded, { persist = false } = {}) {
-    const body = document.getElementById('quicker_api_native_collapse_body');
-    const input = document.getElementById('quicker_api_native_collapse_input');
-    if (!body) return;
-    body.hidden = !expanded;
-    if (input) input.checked = expanded;
-    if (!persist) return;
-    try {
-        globalThis.localStorage.setItem(NATIVE_COLLAPSED_STORAGE_KEY, expanded ? '0' : '1');
-    } catch {
-        // 折叠状态记忆失败不应影响功能。
-    }
-}
-
-function storedNativeCollapsed() {
-    try {
-        return globalThis.localStorage.getItem(NATIVE_COLLAPSED_STORAGE_KEY) !== '0';
-    } catch {
-        return true;
-    }
 }
 
 function readBrowserPanelState() {
@@ -1494,9 +1430,10 @@ function renderModelControl(profile = selectedProfile(), modelOverride = null) {
     root.append(
         buildModelPicker(mainModelPicker),
         select,
-        $('<button id="quicker_api_fetch_models" class="menu_button" type="button" title="获取模型并切换到“全部”列表"><i class="fa-solid fa-arrows-rotate"></i><span class="quicker-api__desktop-label">获取模型</span><span class="quicker-api__mobile-label">获取</span></button>'),
-        $('<button id="quicker_api_add_model" class="menu_button" type="button" title="添加模型到收藏并使用" aria-label="添加模型到收藏并使用"><i class="fa-solid fa-plus"></i><span class="quicker-api__desktop-label">添加</span><span class="quicker-api__mobile-label">添加</span></button>'),
-        $('<button id="quicker_api_channels" class="menu_button" type="button" title="渠道管理：供应商连接、收藏模型与单模型协议"><i class="fa-solid fa-server"></i><span class="quicker-api__desktop-label">渠道管理</span><span class="quicker-api__mobile-label">渠道</span></button>'),
+        $('<button id="quicker_api_add_model" class="menu_button" type="button" title="添加模型到收藏并使用" aria-label="添加模型到收藏并使用"><i class="fa-solid fa-plus"></i><span class="quicker-api__desktop-label">添加</span><span class="quicker-api__mobile-label">添加模型</span></button>'),
+        $('<button id="quicker_api_fetch_models" class="menu_button" type="button" title="获取模型并切换到“全部”列表"><i class="fa-solid fa-arrows-rotate"></i><span class="quicker-api__desktop-label">获取模型</span><span class="quicker-api__mobile-label">获取模型</span></button>'),
+        $('<button id="quicker_api_channels" class="menu_button" type="button" title="渠道管理：供应商连接、收藏模型与单模型协议"><i class="fa-solid fa-server"></i><span class="quicker-api__desktop-label">渠道管理</span><span class="quicker-api__mobile-label">渠道管理</span></button>'),
+        $('<button class="menu_button quicker-api__manage-actions" type="button" title="搭配方案：把模型与预设绑定"><i class="fa-solid fa-link"></i><span class="quicker-api__desktop-label">搭配方案</span><span class="quicker-api__mobile-label">搭配方案</span></button>'),
     );
     updateModelTrigger(mainModelPicker);
     if (reopen) openModelPicker({ host: mainModelPicker, query, focusSearch: refocus });
@@ -1729,7 +1666,6 @@ function renderModelPickerOptions(host = currentModelPickerHost()) {
         $(tab).toggleClass('is-active', active).attr('aria-selected', String(active)).find('small').text(count);
     });
     const list = picker.find('.quicker-api__model-options').empty();
-    enableTouchScroll(list[0]);
     if (view === 'formats') return renderFormatGroups(picker, list, data, query);
     const favorites = new Set(data.favorites);
     const base = view === 'favorites' ? data.favorites : data.all;
@@ -2343,7 +2279,6 @@ function downloadBackupFile(backup) {
 // exported as an empty value.
 async function collectBackupSecrets() {
     const secrets = {};
-    const failed = [];
     let count = 0;
     let exposureFailed = 0;
     const secretKeys = [...new Set(Object.values(FORMATS).map(config => config.secretKey).filter(Boolean))];
@@ -2353,17 +2288,13 @@ async function collectBackupSecrets() {
         const list = [];
         for (const entry of entries) {
             const value = await findSecretBounded(key, entry.id);
-            if (value === null) {
-                exposureFailed++;
-                failed.push({ key, id: String(entry.id), label: String(entry.label ?? '') });
-                continue;
-            }
+            if (value === null) { exposureFailed++; continue; }
             list.push({ id: String(entry.id), value: String(value ?? ''), label: String(entry.label ?? '') });
             count++;
         }
         if (list.length) secrets[key] = list;
     }
-    return { secrets, count, exposureFailed, failed };
+    return { secrets, count, exposureFailed };
 }
 
 async function exportBackup() {
@@ -2373,51 +2304,6 @@ async function exportBackup() {
         return;
     }
     const collected = await collectBackupSecrets();
-    // The server refuses to hand key plaintext to the browser unless exposure
-    // is enabled (SillyTavern gates /api/secrets/find behind
-    // allowKeysExposure). Ask before silently producing a backup without keys,
-    // and let the user paste the affected keys by hand so the backup can still
-    // carry them without any server-side change.
-    if (collected.exposureFailed) {
-        const guidance = keyExposureGuidance();
-        const content = $('<div>')
-            .append($('<p>').text(`有 ${collected.exposureFailed} 个密钥无法读取明文，本次备份默认不包含这些密钥。`))
-            .append($('<p>').text(`要连密钥一起备份，${guidance.warning}`))
-            .append($('<p>').text(guidance.intro));
-        if (guidance.code) content.append(`<pre><code>${escapeHtml(guidance.code)}</code></pre>`);
-        const steps = $('<ul>');
-        for (const step of guidance.steps) steps.append($('<li>').text(step));
-        content.append(steps)
-            .append($('<hr>'))
-            .append($('<p>').text('无法修改配置时，也可以在下方手动粘贴对应密钥（留空则不包含）：'));
-        for (const [index, item] of collected.failed.entries()) {
-            content.append($('<label>')
-                .css('display', 'block')
-                .css('margin-bottom', '0.15rem')
-                .text(item.label ? `密钥：${item.label}` : `密钥 ${index + 1}`));
-            content.append($('<input type="password" class="text_pole" autocomplete="off" autocapitalize="none" spellcheck="false">')
-                .attr('data-manual-secret', index)
-                .css({ width: '100%', 'margin-bottom': '0.4rem' }));
-        }
-        const proceed = await callQuickerPopup(content, POPUP_TYPE.CONFIRM, '', {
-            okButton: '导出备份',
-            cancelButton: '取消',
-            animation: 'none',
-        });
-        if (!proceed) return;
-        let filled = 0;
-        content.find('input[data-manual-secret]').each((_, input) => {
-            const value = String($(input).val() || '').trim();
-            if (!value) return;
-            const item = collected.failed[Number(input.dataset.manualSecret)];
-            if (!item) return;
-            if (!Array.isArray(collected.secrets[item.key])) collected.secrets[item.key] = [];
-            collected.secrets[item.key].push({ id: item.id, value, label: item.label });
-            collected.count++;
-            filled++;
-        });
-        collected.exposureFailed -= filled;
-    }
     const referencedPresets = new Set(profiles().map(profile => profile.proxyPreset).filter(Boolean));
     const proxyPresets = proxies
         .filter(proxy => referencedPresets.has(proxy.name))
@@ -3102,7 +2988,6 @@ function openQuickUrlMenu() {
     });
     quickUrlPortal = $('<div class="quicker-api__quick-url-portal openDrawer pinnedOpen">').appendTo(document.body);
     quickUrlMenu = menu.appendTo(quickUrlPortal);
-    enableTouchScroll(quickUrlMenu[0]);
     $('#quicker_api_quick_url').attr('aria-expanded', 'true');
     positionQuickUrlMenu();
     $(document)
@@ -3691,7 +3576,7 @@ function buildModelsEndpoint(endpoint) {
     const url = new URL(endpoint);
     url.hash = '';
     url.search = '';
-    url.pathname = url.pathname.replace(/\/(chat\/completions|responses|models)\/?$/i, '').replace(/\/$/, '') + '/models';
+    url.pathname = url.pathname.replace(/\/(chat\/completions|responses)\/?$/i, '').replace(/\/$/, '') + '/models';
     return url.toString();
 }
 
@@ -3758,32 +3643,23 @@ async function fetchModelsForProfile(profile, endpoint) {
     }
     const config = FORMATS[profile.format];
     const provider = profile.format === 'anthropic' || profile.format === 'gemini';
-    const proxyMode = usesProxyProfile(profile.format, endpoint);
-    const proxy = proxyMode ? getBoundProxyPreset(profile) : null;
-    if (proxyMode && !proxy) throw new Error('代理凭据绑定缺失，请先保存配置。');
-    // 密钥池里的每一把钥匙都参与获取模型：单把失效（欠费/封禁）不应拖垮整个渠道。
-    const emptyId = settings().emptySecretIds?.[config.secretKey];
-    const poolIds = profileKeyPool(profile).filter(id => id !== emptyId);
+    const proxy = usesProxyProfile(profile.format, endpoint) ? getBoundProxyPreset(profile) : null;
+    if (usesProxyProfile(profile.format, endpoint) && !proxy) throw new Error('代理凭据绑定缺失，请先保存配置。');
     const backendOnly = platform.preferBackendModels || profile.format !== 'openai';
     let frontendError = null;
-    if (!backendOnly) {
-        const keyIds = proxyMode ? [''] : (poolIds.length ? poolIds : ['']);
-        for (const id of keyIds) {
-            try {
-                const key = id ? await findSecretBounded(config.secretKey, id) : '';
-                if (id && key === null) throw new Error('浏览器无权读取已保存密钥');
-                const headers = { Accept: 'application/json', ...customHeaderObject(profile.includeHeaders) };
-                if (key && !Object.keys(headers).some(name => name.toLowerCase() === 'authorization')) headers.Authorization = `Bearer ${key}`;
-                const { response, data } = await fetchJsonWithTimeout(buildModelsEndpoint(endpoint), { method: 'GET', headers, cache: 'no-store' });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const models = modelIdsFromPayload(data);
-                if (!models.length) throw new Error('前端 /models 响应未包含模型列表');
-                return { models, route: '前端 /models' };
-            } catch (error) {
-                frontendError = error;
-            }
-        }
-        console.warn('[QuickerApi] Frontend /models failed; falling back to backend status:', frontendError);
+    if (!backendOnly) try {
+        const key = profile.secretId ? await findSecretBounded(config.secretKey, profile.secretId) : '';
+        if (profile.secretId && key === null) throw new Error('浏览器无权读取已保存密钥');
+        const headers = { Accept: 'application/json', ...customHeaderObject(profile.includeHeaders) };
+        if (key && !Object.keys(headers).some(name => name.toLowerCase() === 'authorization')) headers.Authorization = `Bearer ${key}`;
+        const { response, data } = await fetchJsonWithTimeout(buildModelsEndpoint(endpoint), { method: 'GET', headers, cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const models = modelIdsFromPayload(data);
+        if (!models.length) throw new Error('前端 /models 响应未包含模型列表');
+        return { models, route: '前端 /models' };
+    } catch (error) {
+        frontendError = error;
+        console.warn('[QuickerApi] Frontend /models failed; falling back to backend status:', error);
     }
 
     let previousActiveId = '';
@@ -3811,38 +3687,25 @@ async function fetchModelsForProfile(profile, endpoint) {
             throw new Error(`无法激活配置绑定的 ${config.label} 密钥`);
         }
 
-        // 依次用密钥池里的每把钥匙探测；旧版宿主若在 status 中忽略 secret_id，
-        // 会自动退回上面已激活的主密钥，行为与之前保持一致。
-        const known = new Set(customEntries.map(entry => entry.id));
-        const attempts = proxyMode ? [''] : [...new Set([desiredSecretId, ...poolIds.filter(id => known.has(id))])];
-        let lastError = null;
-        for (const secretId of attempts) {
-            try {
-                const { response, data } = await fetchJsonWithTimeout('/api/backends/chat-completions/status', {
-                    method: 'POST',
-                    headers: getRequestHeaders(),
-                    body: JSON.stringify({
-                        chat_completion_source: config.source,
-                        reverse_proxy: provider ? endpoint : '',
-                        proxy_password: proxy ? String(proxy.password || '') : '',
-                        ...(secretId ? { secret_id: secretId } : {}),
-                        ...(profile.format === 'opencode' ? {
-                            opencode_endpoint: validateOpenCodeConnection(endpoint, profile.opencodeApiFormat),
-                            opencode_api_format: profile.opencodeApiFormat,
-                        } : provider ? {} : { custom_url: endpoint, custom_api_format: config.apiFormat || 'openai_compat' }),
-                        custom_include_headers: profile.includeHeaders,
-                    }),
-                    cache: 'no-cache',
-                }, 20000);
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const models = modelIdsFromPayload(data);
-                if (!models.length) throw new Error('当前宿主或服务未返回模型列表；可通过“添加”手动填写模型 ID。');
-                return { models, route: backendOnly ? '后端 status' : '后端 status fallback', frontendError };
-            } catch (error) {
-                lastError = error;
-            }
-        }
-        throw lastError || new Error('当前宿主或服务未返回模型列表；可通过“添加”手动填写模型 ID。');
+        const { response, data } = await fetchJsonWithTimeout('/api/backends/chat-completions/status', {
+            method: 'POST',
+            headers: getRequestHeaders(),
+            body: JSON.stringify({
+                chat_completion_source: config.source,
+                reverse_proxy: provider ? endpoint : '',
+                proxy_password: proxy ? String(proxy.password || '') : '',
+                ...(profile.format === 'opencode' ? {
+                    opencode_endpoint: validateOpenCodeConnection(endpoint, profile.opencodeApiFormat),
+                    opencode_api_format: profile.opencodeApiFormat,
+                } : provider ? {} : { custom_url: endpoint, custom_api_format: config.apiFormat || 'openai_compat' }),
+                custom_include_headers: profile.includeHeaders,
+            }),
+            cache: 'no-cache',
+        }, 20000);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const models = modelIdsFromPayload(data);
+        if (!models.length) throw new Error('当前宿主或服务未返回模型列表；可通过“添加”手动填写模型 ID。');
+        return { models, route: backendOnly ? '后端 status' : '后端 status fallback', frontendError };
     } catch (backendError) {
         const error = new Error(`${frontendError ? `前端 /models：${frontendError.message}；` : ''}后端 status：${backendError.message}`);
         error.cause = backendError;
@@ -5407,82 +5270,14 @@ function queueQuickAction(action) {
     return quickActionQueue;
 }
 
-// ST 移动端在 body 上设 touch-action:none，该属性沿祖先链取交集，
-// 任何挂在 body 下的浮层都无法用原生手势滚动。这里手动接管纵向拖动：
-// 支持惯性续滑，并在拖动后吞掉浏览器补发的 click，避免误触选项。
-function enableTouchScroll(node) {
-    if (!node || node.dataset.touchScrollBound) return;
-    node.dataset.touchScrollBound = '1';
-    let startY = 0, startTop = 0, lastY = 0, lastT = 0, velocity = 0;
-    let moved = false, activeId = null, raf = 0;
-    const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
-    node.addEventListener('touchstart', event => {
-        if (event.touches.length !== 1) return;
-        stop();
-        const t = event.touches[0];
-        startY = lastY = t.clientY;
-        startTop = node.scrollTop;
-        lastT = event.timeStamp;
-        velocity = 0;
-        moved = false;
-        activeId = t.identifier;
-    }, { passive: true });
-    node.addEventListener('touchmove', event => {
-        if (activeId === null) return;
-        const t = [...event.touches].find(item => item.identifier === activeId);
-        if (!t) return;
-        const dy = t.clientY - startY;
-        if (!moved && Math.abs(dy) > 5) moved = true;
-        if (!moved) return;
-        if (event.cancelable) event.preventDefault();
-        const dt = Math.max(1, event.timeStamp - lastT);
-        velocity = (t.clientY - lastY) / dt;
-        lastY = t.clientY;
-        lastT = event.timeStamp;
-        node.scrollTop = startTop - dy;
-    }, { passive: false });
-    const end = () => {
-        if (activeId === null) return;
-        activeId = null;
-        if (moved) {
-            // 松手后按最后速度继续滑一小段，贴近原生惯性手感。
-            let v = -velocity * 16;
-            const glide = () => {
-                if (Math.abs(v) < 0.5) return;
-                node.scrollTop += v;
-                v *= 0.94;
-                raf = requestAnimationFrame(glide);
-            };
-            if (Math.abs(v) > 1) raf = requestAnimationFrame(glide);
-            node.dataset.dragged = '1';
-            setTimeout(() => { delete node.dataset.dragged; }, 80);
-        }
-        moved = false;
-    };
-    node.addEventListener('touchend', end, { passive: true });
-    node.addEventListener('touchcancel', end, { passive: true });
-    node.addEventListener('click', event => {
-        if (node.dataset.dragged) { event.stopPropagation(); event.preventDefault(); }
-    }, true);
-}
-
 function closeQuickActionMenu() {
     quickActionPopper?.destroy?.();
     quickActionPopper = null;
     quickActionMenu?.remove();
     quickActionMenu = null;
-    quickActionHead = null;
-    quickActionList = null;
     $(document).off('.quickerApiMenu');
     $(window).off('.quickerApiMenu');
     $(globalThis.visualViewport).off('.quickerApiMenu');
-    // 解除底层滚动锁（详见 openQuickModelMenu 里的加锁逻辑）
-    const scrollRoot = document.getElementById('chat') || document.scrollingElement;
-    if (scrollRoot && scrollRoot.dataset.quickerApiScrollLocked) {
-        scrollRoot.style.overscrollBehavior = scrollRoot.dataset.quickerApiPrevOverscroll || '';
-        delete scrollRoot.dataset.quickerApiPrevOverscroll;
-        delete scrollRoot.dataset.quickerApiScrollLocked;
-    }
 }
 
 // The chat entry opens a quick model switcher instead of the old scheme list:
@@ -5495,16 +5290,8 @@ function openQuickModelMenu(anchor, placement) {
     const activeProfileId = settings().activeProfileId;
     const liveFormatName = findFormatForCurrentSource() || (profile && liveFormat(profile)) || normalizeFormat($('#quicker_api_format').val());
     const current = liveFormatName ? nativeModelFor(liveFormatName) : getEditorModel();
-    // 面板拆成「固定头部 + 可滚动列表」两段：
-    // 头部（搜索框、当前渠道名、返回按钮）始终钉在顶部，不随模型列表滚动。
-    const panel = $('<div class="quicker-api__model-quick-panel" role="dialog" aria-label="快速切换模型">')
-        .data('anchor', anchor)
-        .appendTo(document.body);
-    const headMenu = $('<ul class="list-group ctx-menu quicker-api__quick-menu quicker-api__model-quick-head" role="presentation">').appendTo(panel);
-    const menu = $('<ul class="list-group ctx-menu quicker-api__quick-menu quicker-api__model-quick-menu" role="list" tabindex="-1">').appendTo(panel);
-    quickActionMenu = panel;
-    quickActionHead = headMenu;
-    quickActionList = menu;
+    const menu = $('<ul class="list-group ctx-menu quicker-api__quick-menu quicker-api__model-quick-menu" role="list" tabindex="-1">').data('anchor', anchor).appendTo(document.body);
+    quickActionMenu = menu;
     const manageItem = $('<li class="list-group-item ctx-header quicker-api__quick-manage" role="listitem" tabindex="0" data-quicker-api-actionable="true" title="搭配方案：把模型与预设绑定在一起">')
         .append(
             $('<div class="qr--button-icon fa-solid fa-link">'),
@@ -5515,98 +5302,16 @@ function openQuickModelMenu(anchor, placement) {
             $('<div class="quicker-api__quick-menu-params">').text('搭配方案'),
         )
         .on('click', () => { closeQuickActionMenu(); void manageQuickActions(); });
-    headMenu.append(manageItem);
+    menu.append(manageItem);
     const searchInput = $('<input class="text_pole quicker-api__model-quick-search-input" type="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="搜索模型或输入新模型 ID" aria-label="搜索模型">');
     const searchItem = $('<li class="list-group-item quicker-api__model-quick-search" role="presentation">').append(searchInput);
-    headMenu.append(searchItem);
+    menu.append(searchItem);
 
     // Two-level navigation: a channel list first, then the models of one
     // channel. `view` is 'channels' or 'models'; `activeChannel` is the channel
     // whose model list is shown in the second level.
     let view = 'channels';
     let activeChannel = null;
-
-    // 把大量模型按家族分组，避免一条几百个名字的长列表。
-    // 只做「提取家族前缀」这一件事，规则保守、可预期：
-    //   claude-3-5-sonnet-20241022 → Claude 3.5 Sonnet
-    //   gpt-4o-mini                → GPT-4o
-    //   gemini-2.5-pro-exp         → Gemini 2.5
-    //   deepseek-chat / deepseek-r1 → DeepSeek
-    const modelFamily = model => {
-        const name = String(model || '').trim();
-        if (!name) return '其它';
-        const lower = name.toLowerCase();
-
-        // Anthropic：claude-3-5-sonnet-20241022 / claude-sonnet-4-20250514
-        const claude = lower.match(/^claude-(.+)$/);
-        if (claude) {
-            const rest = claude[1];
-            // 版本号（3-5 / 3 / 4）与系列名（sonnet/opus/haiku）顺序不固定，分别提取
-            const seriesMatch = rest.match(/(sonnet|opus|haiku)/);
-            const series = seriesMatch ? seriesMatch[1].replace(/^./, c => c.toUpperCase()) : '';
-            // 先去掉 8 位日期（20250514），剩下的数字才是版本号
-            const withoutDate = rest.replace(/\d{8}/g, '');
-            const versionMatch = withoutDate.match(/(\d+(?:[-.]\d+)?)/g);
-            let version = '';
-            if (versionMatch) {
-                // 版本号 = 第一段不含日期的数字；3-5 这种连写转成 3.5
-                version = versionMatch[0].replace(/-/g, '.');
-            }
-            const label = ['Claude', version, series].filter(Boolean).join(' ');
-            return label || 'Claude';
-        }
-
-        // OpenAI：gpt-4o-mini / gpt-4.1-turbo / o1-preview / o3-mini
-        const gpt = lower.match(/^(gpt-[\d.]+[a-z]?|o\d[a-z]*)/);
-        if (gpt) {
-            const raw = gpt[1];
-            // gpt-* 前缀大写、后缀小写（gpt-4o → GPT-4o）；o1/o3 保持小写
-            if (raw.startsWith('gpt')) {
-                return raw.replace(/^gpt/, 'GPT');
-            }
-            return raw;
-        }
-
-        // Google：gemini-2.5-pro / gemini-1.5-flash
-        const gemini = lower.match(/^gemini-([\d.]+)/);
-        if (gemini) return `Gemini ${gemini[1]}`;
-
-        // 通义：qwen2.5-72b / qwen-max
-        const qwen = lower.match(/^qwen-?([\d.]*)/);
-        if (qwen) return qwen[1] ? `Qwen ${qwen[1]}` : 'Qwen';
-
-        // 其它厂商：取第一个分隔符前的部分，首字母大写
-        const head = lower.split(/[-_/:]/)[0];
-        if (head && head.length <= 20) {
-            const pretty = { deepseek: 'DeepSeek', glm: 'GLM', llama: 'Llama', mistral: 'Mistral', moonshot: 'Moonshot', doubao: 'Doubao' };
-            return pretty[head] || head.replace(/^./, c => c.toUpperCase());
-        }
-        return '其它';
-    };
-
-    // 把模型列表整理成 [{ family, models }]，家族内保持原有顺序。
-    const groupByFamily = models => {
-        const order = [];
-        const buckets = new Map();
-        models.forEach(model => {
-            const family = modelFamily(model);
-            if (!buckets.has(family)) { buckets.set(family, []); order.push(family); }
-            buckets.get(family).push(model);
-        });
-        // 模型多的家族排前面，便于常用渠道优先露出
-        order.sort((a, b) => buckets.get(b).length - buckets.get(a).length || a.localeCompare(b));
-        const groups = order.map(family => ({ family, models: buckets.get(family) }));
-
-        // 组数太多时（比如每个家族只有一两个模型），把「独苗」家族合并，
-        // 否则十几条标题比平铺还乱。
-        if (groups.length <= 8) return groups;
-        const major = groups.filter(g => g.models.length >= 3);
-        const minor = groups.filter(g => g.models.length < 3);
-        if (!minor.length) return groups;
-        const merged = [];
-        minor.forEach(g => merged.push(...g.models));
-        return [...major, { family: '其它', models: merged }];
-    };
 
     const groupHeader = text => $('<li class="list-group-item ctx-header quicker-api__model-quick-group" role="presentation">').append($('<span>').text(text));
     const modelEntry = (model, owner) => {
@@ -5639,21 +5344,18 @@ function openQuickModelMenu(anchor, placement) {
                 ),
                 $('<div class="quicker-api__quick-menu-params fa-solid fa-chevron-right" title="查看该渠道的模型">'),
             )
-            .on('click', () => { view = 'models'; activeChannel = channel; searchInput.val(''); renderAndPlace(); });
+            .on('click', () => { view = 'models'; activeChannel = channel; searchInput.val(''); render(); });
     };
     const backEntry = () => $('<li class="list-group-item ctx-item quicker-api__model-quick-back" role="listitem" tabindex="0" data-quicker-api-actionable="true">')
         .append(
             $('<div class="qr--button-icon fa-solid fa-arrow-left">'),
             $('<div class="qr--button-label">').text('返回渠道列表'),
         )
-        .on('click', () => { view = 'channels'; activeChannel = null; searchInput.val(''); renderAndPlace(); });
+        .on('click', () => { view = 'channels'; activeChannel = null; searchInput.val(''); render(); });
 
     const render = () => {
         const query = normalizeText(searchInput.val());
-        // 头部的动态部分（返回按钮 / 渠道名）每次重建，直接挂在 headMenu 下
         searchItem.nextAll().remove();
-        // 滚动区每次重建
-        menu.empty();
         const append = entries => { for (const entry of entries) menu.append(entry); };
         const addEntry = profileForAdd => $('<li class="list-group-item ctx-item quicker-api__model-quick-add" role="listitem" tabindex="0" data-quicker-api-actionable="true">')
             .append($('<div class="qr--button-icon fa-solid fa-plus">'), $('<div class="qr--button-label">').text(`收藏并使用“${query}”`))
@@ -5665,26 +5367,20 @@ function openQuickModelMenu(anchor, placement) {
 
         // Second level: the model catalog of the chosen channel.
         if (view === 'models' && activeChannel) {
-            // 返回按钮与渠道名固定在上方，不随模型列表滚动
-            headMenu.append(backEntry(), groupHeader(activeChannel.name));
+            menu.append(backEntry());
+            menu.append(groupHeader(activeChannel.name));
+            let modelCount = 0;
             const favorites = normalizeModelList(activeChannel.availableModels || []);
             const fetched = profileFetchedModels(activeChannel);
             const base = activeChannel.id === activeProfileId ? [current, ...favorites, ...fetched] : [...favorites, ...fetched];
-            const modelNames = [...new Set(base.filter(Boolean))]
-                .filter(model => matchesModelSearch(model, query));
-            // 模型列表用可滚动的 <li> 渲染（不用原生 <select>）：
-            // 需求是「一个渠道的模型全部铺在这里，滚一下就能看到下面的」，
-            // 原生下拉一次只显示十来行、还得再点开，不符合这个交互。
-            const groups = groupByFamily(modelNames);
-            groups.forEach(({ family, models: familyModels }) => {
-                if (groups.length > 1) menu.append(groupHeader(`${family} · ${familyModels.length}`));
-                append(familyModels.map(model => modelEntry(model, activeChannel)));
-            });
-            // 不在列表里的模型 ID 依然支持回车添加
+            const models = [...new Set(base.filter(Boolean))]
+                .filter(model => matchesModelSearch(model, query))
+                .map(model => modelEntry(model, activeChannel));
+            append(models); modelCount = models.length;
             if (query && hasManagedModels(activeChannel.format) && !favorites.includes(query) && !fetched.includes(query)) {
-                menu.append(addEntry(activeChannel));
+                menu.append(addEntry(activeChannel)); modelCount++;
             }
-            if (!modelNames.length && !query) menu.append(emptyEntry('该渠道暂无模型；输入 ID 回车即可添加'));
+            if (!modelCount) menu.append(emptyEntry('该渠道暂无模型；输入 ID 回车即可添加'));
             return;
         }
 
@@ -5695,28 +5391,15 @@ function openQuickModelMenu(anchor, placement) {
         append(ordered.map(channelEntry));
         if (!ordered.length) menu.append(emptyEntry('没有匹配的渠道；请先在设置里配置 API 渠道'));
     };
-    // 每次重绘后重新定位：渠道列表和模型列表高度差别很大，
-    // 不重排的话面板 top 还停在上一次的位置，切换时画面会跑偏。
-    // 通过 data 取 placeMenu 是为了避开 TDZ——placeMenu 在下方才定义。
-    const renderAndPlace = () => {
-        render();
-        const fn = panel.data('reflowMenu');
-        if (typeof fn === 'function') fn();
-    };
     render();
-    searchInput.on('input', renderAndPlace).on('keydown', event => {
+    searchInput.on('input', render).on('keydown', event => {
         if (event.key === 'Enter') {
             event.preventDefault();
-            // 全局视图和单个模型视图都支持：输入模型 ID 回车收藏并启用
+            // Only the model view turns a typed ID into a favorite-and-use.
             const query = normalizeText(searchInput.val());
-            if (!query) return;
-            const target = view === 'models' && activeChannel
-                ? activeChannel
-                : profiles().find(channel => channel.id === activeProfileId)
-                  || profiles().find(channel => !channel.draft && isFormatSupported(channel.format));
-            if (target && hasManagedModels(target.format)) {
+            if (view === 'models' && activeChannel && query && hasManagedModels(activeChannel.format)) {
                 closeQuickActionMenu();
-                void favoriteAndUseModel(target, query);
+                void favoriteAndUseModel(activeChannel, query);
             }
             return;
         }
@@ -5733,169 +5416,36 @@ function openQuickModelMenu(anchor, placement) {
             : (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
         items.eq(next).trigger('focus');
     });
-    // 手机酒馆的输入框固定在底部，菜单绝不能压住它。
-    // 这里不用 Popper 的 boundary（不同打包版行为不一致），
-    // 直接自己算几何：
-    //   下边界 = 输入框容器顶部 - 间隙
-    //   上边界 = 视口顶部 + 间隙
-    //   菜单 max-height = 下边界 - 上边界
-    // 菜单用 fixed 定位贴住下边界向上生长，超出部分由 overflow-y:auto 滚动。
-    const gap = 8;
-    // 菜单在内容高度基础上额外往上扩展的行数（实测单行 ~29px），
-    // 让整块面板更宽松，接近满屏上沿。
-    const EXTRA_ROWS = 6;
-    const EXTRA_ROW_PX = 29;
-    const extraHeight = EXTRA_ROWS * EXTRA_ROW_PX;
-    // 注意：leftSendForm 模式下 CPU 图标是插在左上角 #extensionsMenuButton
-    // 那一列里的，并不在底部输入框内。所以不能靠 anchor.closest 找输入框，
-    // 必须直接取底部发送栏 #send_form。取不到才退回 anchor 所在容器。
-    const resolveFormEl = () => document.getElementById('send_form')
-        || document.querySelector('#send_form, .send_form, #form_sheld')
-        || anchor.closest('#form_sheld, .send_form')
-        || null;
-    let formEl = resolveFormEl();
-
-    const viewportHeight = () => (globalThis.visualViewport?.height || innerHeight || 0);
-
-    const placeMenu = () => {
-        try {
-            const vh = viewportHeight();
-            if (!vh) return;
-            formEl = resolveFormEl();
-            const anchorRect = anchor.getBoundingClientRect();
-            const formTop = formEl ? formEl.getBoundingClientRect().top : anchorRect.top;
-            const bottomLimit = Math.min(formTop, vh) - gap;
-            const topLimit = gap;
-            const available = Math.max(180, Math.floor(bottomLimit - topLimit));
-            // el 必须是外层 panel：头部和列表都在它里面。
-            // 之前误用内层列表 menu[0]，panel 本身没定位，
-            // 头部跟着 static 的 panel 落到文档末尾（屏幕外），看起来就是「窗口没了」。
-            // z-index 必须设在 panel 上：面板是 fixed 的 stacking context，
-            // 内层 <ul> 的 z-index 只在 panel 内部排序，救不了外层。
-            // 手机酒馆里 #left-nav-panel(3000)、#movingDivs(4000)、toast 等都会盖住
-            // 没有层级的 fixed 元素；旧版单层菜单靠 10050 压住它们，沿用同一值。
-            const el = panel[0];
-            el.style.display = 'flex';
-            el.style.flexDirection = 'column';
-            el.style.minHeight = '0';
-            el.style.position = 'fixed';
-            el.style.zIndex = '10050';
-            el.style.bottom = ''; // 清空，避免与 top 叠加
-            el.style.overflow = 'hidden'; // 滚动交给内部列表，panel 本身不滚
-
-            // 按「未受限」的内容高度来算：头部高度 + 列表内容高度。
-            const listEl = quickActionList?.[0];
-            const headEl = quickActionHead?.[0];
-            const headH = headEl ? headEl.scrollHeight : 0;
-            let listH = 0;
-            if (listEl) {
-                const prevListMax = listEl.style.maxHeight;
-                listEl.style.maxHeight = 'none';
-                listH = listEl.scrollHeight;
-                listEl.style.maxHeight = prevListMax;
-            }
-            const natural = Math.min(headH + listH, available);
-
-            // 内容短：贴住输入框底边；内容长：撑满可用高度并贴顶。
-            // 额外往上扩展 EXTRA_ROWS 行——注意 max-height 只是上限，不会把
-            // 内容撑开，所以这里必须显式设 height，短列表才会真的多出一块。
-            const target = Math.min(available, natural + extraHeight);
-            el.style.height = `${target}px`;
-            el.style.maxHeight = `${target}px`;
-            el.style.top = `${Math.max(topLimit, bottomLimit - target)}px`;
-
-            // 列表占满 panel 剩余高度，可滚动；头部不参与滚动，永远钉住。
-            // 必须全部内联覆盖：ST 的 .list-group 规则是
-            //   display:block; overflow:hidden; z-index:2000;
-            // 直接作用于头部和列表本身，会禁掉列表滚动、把头部高度算错。
-            if (headEl) {
-                headEl.style.flex = '0 0 auto';
-                headEl.style.flexShrink = '0';
-                headEl.style.display = 'block';
-                headEl.style.overflow = 'visible';
-                headEl.style.maxHeight = 'none';
-                headEl.style.minHeight = 'auto';
-                headEl.style.position = 'relative';
-                headEl.style.zIndex = '2';
-            }
-            if (listEl) {
-                listEl.style.flex = '1 1 auto';
-                listEl.style.flexShrink = '1';
-                listEl.style.display = 'block';
-                listEl.style.minHeight = '0';
-                listEl.style.overflowY = 'auto';
-                listEl.style.overflowX = 'hidden';
-                listEl.style.touchAction = 'pan-y';
-                listEl.style.webkitOverflowScrolling = 'touch';
-                listEl.style.position = 'relative';
-                listEl.style.zIndex = '1';
-            }
-            const width = Math.min(el.getBoundingClientRect().width || 260, innerWidth - gap * 2);
-            el.style.width = `${width}px`;
-            const left = Math.max(gap, Math.min(anchorRect.left, innerWidth - width - gap));
-            el.style.left = `${left}px`;
-        } catch (_) { /* 定位失败交给 CSS */ }
-    };
-
-    // 不使用 Popper：自己定位可以稳定地贴住输入框顶部，
-    // 也不会受打包版 Popper 是否带 size modifier 的影响。
-    quickActionPopper = null;
-    placeMenu();
-    const reflowMenu = () => { placeMenu(); };
-    panel.data('reflowMenu', reflowMenu);
-    globalThis.visualViewport?.addEventListener?.('resize', reflowMenu);
-    $(window).on('resize.quickerApiMenuReflow', reflowMenu);
-
-    // 只在「页面/视口本身」滚动或失焦时关闭菜单。
-    // 菜单内部的滚动不能触发关闭——之前直接监听 window/visualViewport 的 scroll，
-    // 菜单里滑动模型列表时事件冒泡上去，菜单会瞬间被关掉，
-    // 看起来就像「滑动时整个界面跟着动」。
-    const closeOnViewport = event => {
-        if (event && panel[0].contains(event.target)) return;
-        closeQuickActionMenu();
-    };
-    $(window).on('resize.quickerApiMenu blur.quickerApiMenu', closeOnViewport);
-    $(globalThis.visualViewport).on('resize.quickerApiMenu', closeOnViewport);
-    // 菜单内滚动由 enableTouchScroll() 接管：它自己在 touchmove 里
-    // preventDefault 并手动设置 scrollTop，已经阻止了手势穿透到外层页面。
-    // 这里只额外拦一下滚轮事件，避免桌面/鼠标滚轮把页面一起滚走。
-    const listNode = quickActionList?.[0] || menu[0];
-    listNode.addEventListener('wheel', event => {
-        const el = listNode;
-        const atTop = el.scrollTop <= 0;
-        const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
-        if ((atTop && event.deltaY < 0) || (atBottom && event.deltaY > 0)) event.preventDefault();
-        event.stopPropagation();
-    }, { passive: false });
-
-    // 锁住底层聊天区的滚动链：菜单是 fixed 浮层，但如果外层容器还能
-    // overscroll，手指在菜单上滑动到底部后手势会继续带动下面的页面
-    // （表现为「滑动模型时状态栏/聊天区一起动」）。
-    const scrollRoot = document.getElementById('chat') || document.scrollingElement;
-    if (scrollRoot) {
-        scrollRoot.dataset.quickerApiPrevOverscroll = scrollRoot.style.overscrollBehavior || '';
-        scrollRoot.style.overscrollBehavior = 'contain';
-        scrollRoot.dataset.quickerApiScrollLocked = '1';
+    quickActionPopper = globalThis.Popper?.createPopper?.(anchor, menu[0], {
+        placement: placement === 'qrButtons' ? 'bottom-start' : placement === 'leftSendForm' ? 'top-start' : 'top-end',
+        modifiers: [
+            { name: 'offset', options: { offset: [0, 8] } },
+            { name: 'preventOverflow', options: { padding: 8 } },
+            { name: 'computeStyles', options: { gpuAcceleration: false } },
+        ],
+    }) || null;
+    if (!quickActionPopper) {
+        const rect = anchor.getBoundingClientRect();
+        menu.css({ position: 'fixed', left: `${Math.max(8, Math.min(rect.left, innerWidth - menu.outerWidth() - 8))}px`, top: `${Math.max(8, rect.top - menu.outerHeight() - 8)}px` });
     }
+    const closeOnViewport = () => closeQuickActionMenu();
     $(document).on('pointerdown.quickerApiMenu', event => {
-        // 点在触发按钮上不关闭：否则会「先关后开」，
-        // 重开时 anchor 位置已经变了，面板就定位到别处（画面跑偏）。
-        if (event.target?.closest?.('.quicker-api__quick-entry')) return;
-        if (!panel[0].contains(event.target) && !anchor.contains(event.target)) closeQuickActionMenu();
+        if (!menu[0].contains(event.target) && !anchor.contains(event.target)) closeQuickActionMenu();
     }).on('focusin.quickerApiMenu', event => {
-        if (!panel[0].contains(event.target) && event.target !== anchor) closeQuickActionMenu();
+        if (!menu[0].contains(event.target) && event.target !== anchor) closeQuickActionMenu();
     }).on('keydown.quickerApiMenu', event => {
         if (event.key === 'Escape') { event.preventDefault(); closeQuickActionMenu(); anchor.focus?.(); }
         if (event.key === 'Tab') closeQuickActionMenu();
     });
-    enableTouchScroll(listNode);
+    $(window).on('resize.quickerApiMenu scroll.quickerApiMenu blur.quickerApiMenu', closeOnViewport);
+    $(globalThis.visualViewport).on('resize.quickerApiMenu scroll.quickerApiMenu', closeOnViewport);
     if (!globalThis.matchMedia?.('(pointer: coarse)').matches) searchInput.trigger('focus');
 }
 
 function makeQuickActionEntry(id, placement) {
     const entry = placement !== 'qrButtons'
-        ? $('<div class="quicker-api__quick-entry fa-solid fa-microchip interactable" role="button" tabindex="0" aria-label="api快捷工具 模型快速选择" title="api快捷工具 模型快速选择"></div>')
-        : $('<button type="button" class="qr--button quicker-api__quick-entry" aria-label="api快捷工具 模型快速选择" title="api快捷工具 模型快速选择"><i class="fa-solid fa-microchip"></i><span>api快捷工具</span></button>');
+        ? $('<div class="quicker-api__quick-entry fa-solid fa-bolt interactable" role="button" tabindex="0" aria-label="api快捷工具 模型快速选择" title="api快捷工具 模型快速选择"></div>')
+        : $('<button type="button" class="qr--button quicker-api__quick-entry" aria-label="api快捷工具 模型快速选择" title="api快捷工具 模型快速选择"><i class="fa-solid fa-bolt"></i><span>api快捷工具</span></button>');
     return entry.attr('id', id)
         .on('click.quickerApi', event => { event.stopPropagation(); openQuickModelMenu(event.currentTarget, placement); })
         .on('keydown.quickerApi', event => {
@@ -6153,13 +5703,7 @@ function generationRotationPlan(body) {
     if (!profile || profile.rotateKeys !== true) return null;
     const config = FORMATS[profile.format];
     if (body.chat_completion_source !== config.source) return null;
-    // 请求必须真的发往本渠道：别的扩展或残留请求不能被塞入本渠道的密钥。
-    const profileEndpoint = normalizeText(profile.endpoint).replace(/\/+$/, '');
-    const bodyEndpoint = normalizeText(body.custom_url || body.reverse_proxy || '').replace(/\/+$/, '');
-    if (profileEndpoint && bodyEndpoint && profileEndpoint !== bodyEndpoint) return null;
-    // 空密钥槽（未配置密钥的占位）不参与轮询。
-    const emptyId = settings().emptySecretIds?.[config.secretKey];
-    const tokens = profileKeyPool(profile).filter(id => id !== emptyId).map(id => keyPoolEntryCredential(profile, id)).filter(Boolean);
+    const tokens = profileKeyPool(profile).map(id => keyPoolEntryCredential(profile, id)).filter(Boolean);
     if (tokens.length < 2) return null;
     const mode = tokens[0].type;
     if (!tokens.every(token => token.type === mode)) return null;
@@ -6193,10 +5737,8 @@ async function isRetryableKeyFailure(response) {
     if (KEY_RETRYABLE_STATUS.has(response.status)) return true;
     if (response.status !== 400) return false;
     try {
-        const text = String(await response.clone().text()).slice(0, 4000);
-        // SillyTavern 自身在“密钥缺失 / 上游拒绝”时返回裸 {error:true}，同样值得换钥重试。
-        if (/^\s*\{\s*"error"\s*:\s*true\s*\}\s*$/.test(text)) return true;
-        return /unauthori[sz]ed|invalid[_ ]?(api[ _]?key|token|credential)|api[ -]?key|insufficient|quota|rate[ -]?limit|429|401|403/i.test(text);
+        const text = await response.clone().text();
+        return /unauthori[sz]ed|invalid[_ ]?(api[ _]?key|token|credential)|api[ -]?key|insufficient|quota|rate[ -]?limit|429|401|403/i.test(text.slice(0, 4000));
     } catch {
         return false;
     }
@@ -6482,8 +6024,6 @@ function nativeProviderEditors() {
 function updatePanelVisibility() {
     const supported = SUPPORTED_SOURCES.has(String($('#chat_completion_source').val()));
     $('#quicker_api').toggle(supported);
-    // 面板隐藏时不能让原生设置继续折叠，否则用户看到的是一张空页面。
-    if (!supported) applyNativeCollapseState(true);
     updateAdditionalParametersButton();
     nativeProviderEditors().toggleClass('quicker-api__native-provider', supported && !settings().nativeUi);
     renderPanelMode();
@@ -6507,8 +6047,6 @@ async function setNativeUi(nativeUi) {
     closeQuickUrlMenu();
     settings().nativeUi = nativeUi;
     scheduleSettingsSave();
-    // 原生界面模式必须能看到原生设置；切回插件界面时恢复用户记住的折叠偏好。
-    applyNativeCollapseState(nativeUi ? true : !storedNativeCollapsed());
     updatePanelVisibility();
     if (nativeUi) return;
     await enqueueOperation(async () => {

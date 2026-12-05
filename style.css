@@ -6,7 +6,7 @@
 
 .quicker-api {
     margin: 0.2rem 0 0.3rem;
-    padding: 0.4rem 0.1rem;
+    padding: 0.4rem 0.5rem;
     border: 1px solid var(--SmartThemeBorderColor);
     border-radius: 8px;
     background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 82%, transparent);
@@ -29,7 +29,7 @@
 .quicker-api__toggle {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.25rem;
     flex: 1 1 auto;
     min-width: 0;
     min-height: 1.6rem;
@@ -48,22 +48,20 @@
     outline-offset: 3px;
 }
 
-/* Shrink-to-fit so the collapse chevron hugs the brand text; the summary
-   still stretches to fill whatever space is left. */
-.quicker-api__brand,
-.quicker-api__summary {
+.quicker-api__brand {
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.quicker-api__brand {
-    flex: 0 1 auto;
-}
-
 .quicker-api__summary {
     flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .quicker-api__summary,
@@ -122,46 +120,14 @@
 
 .quicker-api__field {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(5.5rem, 7.5rem) minmax(0, 1fr);
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.3rem;
     margin-top: 0.08rem;
 }
 
 .quicker-api__field > label {
     font-weight: 600;
-    color: #dc2626;
-}
-
-.quicker-api__caption {
-    font-weight: 600;
-    white-space: nowrap;
-    color: #dc2626;
-}
-
-/* 配置字段：配置 / 操作 两行，各带左侧说明。 */
-.quicker-api__profile-field > label,
-.quicker-api__profile-field > .quicker-api__caption {
-    grid-column: 1;
-}
-
-.quicker-api__profile-select-row {
-    grid-column: 2;
-    grid-row: 1;
-}
-
-.quicker-api__profile-actions-row {
-    grid-column: 2;
-    grid-row: 2;
-}
-
-.quicker-api__profile-actions-row > .menu_button {
-    flex: 0 0 auto;
-}
-
-/* “选择”说明只在模型选择器独占一行（窄屏）时出现。 */
-.quicker-api__model-caption {
-    display: none;
 }
 
 .quicker-api__row {
@@ -181,15 +147,15 @@
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 0.3rem;
+    gap: 0.2rem;
     width: auto;
     margin: 0;
-    padding: 0.15rem 0.5rem 0.15rem 0.25rem;
+    padding: 0.1rem 0.4rem 0.1rem 0.2rem;
     border: 1px solid var(--SmartThemeBorderColor);
     border-radius: 999px;
     background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 80%, transparent);
     color: var(--SmartThemeBodyColor);
-    font-size: 0.85em;
+    font-size: 0.78em;
     font-weight: normal;
     line-height: 1.2;
     white-space: nowrap;
@@ -220,8 +186,8 @@
 .quicker-api__switch-track {
     position: relative;
     flex: 0 0 auto;
-    width: 1.9rem;
-    height: 1.1rem;
+    width: 1.5rem;
+    height: 0.9rem;
     border-radius: 999px;
     background: color-mix(in srgb, var(--SmartThemeBodyColor) 22%, transparent);
     transition: background-color 0.18s ease;
@@ -231,8 +197,8 @@
     position: absolute;
     top: 0.15rem;
     left: 0.15rem;
-    width: 0.8rem;
-    height: 0.8rem;
+    width: 0.6rem;
+    height: 0.6rem;
     border-radius: 50%;
     background: var(--SmartThemeBodyColor);
     box-shadow: 0 1px 3px #0006;
@@ -253,7 +219,7 @@
 }
 
 .quicker-api__switch-input:checked + .quicker-api__switch-track > .quicker-api__switch-thumb {
-    transform: translateX(0.8rem);
+    transform: translateX(0.6rem);
 }
 
 .quicker-api__switch:has(.quicker-api__switch-input:checked) .quicker-api__switch-label {
@@ -275,38 +241,6 @@
     margin-left: 0.35rem;
 }
 
-/* Panel-header switches ("插件启用" / "酒馆设置"): one size smaller so the
-   title row can carry both without crowding. */
-.quicker-api__title-switches {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 0.25rem;
-    min-width: 0;
-}
-
-.quicker-api__switch--sm {
-    gap: 0.22rem;
-    padding: 0.08rem 0.34rem 0.08rem 0.18rem;
-    font-size: 0.72em;
-}
-
-.quicker-api__switch--sm .quicker-api__switch-track {
-    width: 1.45rem;
-    height: 0.85rem;
-}
-
-.quicker-api__switch--sm .quicker-api__switch-thumb {
-    top: 0.12rem;
-    left: 0.12rem;
-    width: 0.61rem;
-    height: 0.61rem;
-}
-
-.quicker-api__switch--sm .quicker-api__switch-input:checked + .quicker-api__switch-track > .quicker-api__switch-thumb {
-    transform: translateX(0.6rem);
-}
-
 .quicker-api__row > .text_pole,
 .quicker-api__row > select,
 #quicker_api_profile_select,
@@ -318,13 +252,6 @@
 
 .quicker-api__url-row {
     flex-wrap: nowrap;
-    align-items: stretch;
-}
-
-/* 快捷 URL 按钮与输入框同高。 */
-.quicker-api__url-row > #quicker_api_quick_url {
-    min-height: 0;
-    height: auto;
 }
 
 .quicker-api__url-row > #quicker_api_url {
@@ -614,18 +541,15 @@
 }
 
 /* 折叠插件上方的酒馆原生 API 设置：只移动节点、不删除，展开即可恢复。
-   开关位于面板标题行（与 插件启用 并列），这里只承载被折叠的原生节点。 */
-.quicker-api__native-collapse {
-    margin: 0.15rem 0 0.25rem;
-}
-
+   控制开关在插件面板标题栏里，这里只保留收纳原生节点的容器。 */
 .quicker-api__native-collapse-body[hidden] {
     display: none !important;
 }
 
 .quicker-api__native-collapse-body {
-    padding: 0.25rem 0.45rem 0.3rem;
-    border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 60%, transparent);
+    margin: 0.15rem 0 0.25rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--SmartThemeBorderColor);
     border-radius: 6px;
     background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 55%, transparent);
 }
@@ -1081,26 +1005,14 @@ dialog.popup:has(.quicker-api__model-manager) .popup-controls .menu_button:focus
 
 .quicker-api__quick-menu {
     z-index: 10050;
-    /* ST 把 .list-group 设为 flex column 且 overflow:hidden，子项会被压扁；这里显式声明并允许纵向滚动。 */
-    display: flex;
-    flex-direction: column;
     width: max-content;
     min-width: 9rem;
     max-width: min(18rem, calc(100vw - 1rem));
-    /* dvh 跟随移动端地址栏收起/展开，避免菜单被地址栏遮住底部。
-       原来是固定的 28rem（448px），手机上只够显示 9 行左右，
-       模型上百条的渠道看起来就像「只显示了前面几个」。
-       改为直接吃满视口高度，具体上下边界交给 Popper 的 preventOverflow。 */
-    max-height: calc(100vh - 1rem);
-    max-height: calc(100dvh - 1rem);
+    max-height: min(28rem, calc(100vh - 1rem));
     margin: 0;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    /* ST 移动端给 body 设了 touch-action:none，浮层不在其滚动元素内，
-       必须显式恢复纵向平移手势，否则手指滑动无效。 */
-    touch-action: pan-y !important;
     padding: 0;
     background: var(--SmartThemeBlurTintColor);
     color: var(--SmartThemeBodyColor);
@@ -1110,9 +1022,7 @@ dialog.popup:has(.quicker-api__model-manager) .popup-controls .menu_button:focus
     transition: none !important;
 }
 
-/* 关键：禁止 flex 压缩，否则所有模型项会挤成一团且无法滚动。 */
 .quicker-api__quick-menu > .list-group-item {
-    flex: 0 0 auto;
     display: flex;
     min-width: 0;
     align-items: center;
@@ -1339,8 +1249,8 @@ dialog.popup:has(.quicker-api__quick-manager) .popup-controls {
 }
 
 .quicker-api__model-dropdown[data-layout="compact"] .quicker-api__model-option {
-    padding-block: 0.12rem;
-    font-size: 0.72em;
+    padding-block: 0.1rem;
+    font-size: 0.9em;
 }
 
 .quicker-api__quick-item {
@@ -1526,12 +1436,12 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
 
 @media (max-width: 560px) {
     .quicker-api {
-        padding: 0.5rem 0.1rem;
+        padding: 0.55rem;
     }
 
     .quicker-api__field {
-        grid-template-columns: auto minmax(0, 1fr);
-        gap: 0.2rem;
+        grid-template-columns: minmax(3.2rem, auto) minmax(0, 1fr);
+        gap: 0.35rem;
     }
 
     .quicker-api__desktop-label {
@@ -1551,7 +1461,7 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
     }
 
     .quicker-api__key-field {
-        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
     }
 
@@ -1589,14 +1499,14 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
     .quicker-api__key-actions {
         grid-column: 2;
         grid-row: 1;
-        justify-self: start;
         gap: 0.25rem;
     }
 
     .quicker-api__key-actions .menu_button {
-        width: auto;
+        width: 2.1rem;
         min-width: 2.1rem;
-        padding: 0 0.45rem;
+        min-height: 2.1rem;
+        padding: 0;
     }
 
     #quicker_api_profile_select,
@@ -1606,35 +1516,41 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
         max-width: 100%;
     }
 
-    /* 操作行的图标按钮均分右侧列宽，始终排成一行。 */
-    .quicker-api__profile-actions-row {
-        flex-wrap: nowrap;
-    }
-
-    .quicker-api__profile-actions-row > .menu_button {
-        flex: 1 1 0;
-        width: auto;
-        min-width: 1.7rem;
+    #quicker_api_profile_select + .menu_button,
+    #quicker_api_profile_select ~ .quicker-api__icon-button {
+        width: 2rem;
+        min-width: 2rem;
         min-height: 2rem;
-        padding-inline: 0;
-        justify-content: center;
     }
 
     #quicker_api_import_native,
     #quicker_api_quick_url {
         width: 2.2rem;
         min-width: 2.2rem;
+        min-height: 2.2rem;
         padding-inline: 0;
     }
 
-    /* 配置行：标签与下拉并列，按钮在右侧列内换行。 */
-    .quicker-api__profile-field {
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: center;
+    .quicker-api__profile-field,
+    .quicker-api__model-field {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .quicker-api__profile-field > label,
+    .quicker-api__profile-field > .quicker-api__row,
+    .quicker-api__model-field > label,
+    .quicker-api__model-field > #quicker_api_model_control {
+        grid-column: 1;
     }
 
     #quicker_api_model_control {
         gap: 0.3rem;
+    }
+
+    #quicker_api_add_model {
+        width: 2.2rem;
+        min-width: 2.2rem;
+        padding-inline: 0;
     }
 
     .quicker-api__parameters-field {
@@ -1721,23 +1637,14 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
 }
 
 @media (max-width: 760px) {
-    /* 模型行：标签后紧跟三个小按钮，选择器独占下一行。 */
     .quicker-api__model-field {
-        grid-template-columns: auto auto auto auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto auto;
         gap: 0.3rem;
     }
 
     .quicker-api__model-field > label {
         grid-column: 1;
         grid-row: 1;
-        align-self: center;
-    }
-
-    .quicker-api__model-caption {
-        display: block;
-        grid-column: 1;
-        grid-row: 2;
-        align-self: center;
     }
 
     .quicker-api__model-field .quicker-api__desktop-label {
@@ -1753,7 +1660,7 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
     }
 
     #quicker_api_model_control > .quicker-api__model-picker {
-        grid-column: 2 / -1;
+        grid-column: 1 / -1;
         grid-row: 2;
         width: 100%;
     }
@@ -1761,7 +1668,6 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
     #quicker_api_fetch_models {
         grid-column: 2;
         grid-row: 1;
-        padding-inline: 0.4rem;
     }
 
     #quicker_api_add_model {
@@ -1773,9 +1679,15 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
     }
 
     #quicker_api_channels {
-        grid-column: 4;
-        grid-row: 1;
-        padding-inline: 0.4rem;
+        grid-column: 1;
+        grid-row: 3;
+        justify-self: start;
+    }
+
+    #quicker_api_model_control > .quicker-api__manage-actions {
+        grid-column: 2 / -1;
+        grid-row: 3;
+        justify-self: end;
     }
 }
 
@@ -1989,10 +1901,9 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
 
 .quicker-api__model-option-name {
     min-width: 0;
-    /* 模型名可能很长：折行完整显示，不用省略号截断。 */
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* Provider sections of the favorites view; a row in another section applies that provider. */
@@ -2118,6 +2029,14 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
     opacity: 1;
 }
 
+@media (max-width: 760px) {
+    #quicker_api_model_control > .quicker-api__model-picker {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+    }
+}
+
 /* v3.10 便捷菜单：当前正在使用的方案 */
 .quicker-api__quick-menu > .list-group-item.is-active {
     border-left: 3px solid var(--SmartThemeQuoteColor);
@@ -2149,7 +2068,6 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
 }
 
 .quicker-api__model-quick-search {
-    flex: 0 0 auto;
     position: sticky;
     top: 0;
     z-index: 1;
@@ -2162,7 +2080,6 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
 }
 
 .quicker-api__model-quick-group {
-    flex: 0 0 auto;
     padding-top: 8px !important;
     padding-bottom: 2px !important;
     font-weight: 700;
@@ -2176,59 +2093,6 @@ dialog.popup:has(.quicker-api__placement-popup) .popup-controls {
     gap: 1px;
     line-height: 1.15;
     white-space: normal;
-}
-
-/* 快速选择面板：固定头部 + 可滚动列表。
-   头部（搜索框、返回、渠道名）永不滚动，只有下面的模型列表滚。 */
-.quicker-api__model-quick-panel {
-    position: fixed;
-    /* 必须 ≥ 旧版单层菜单的 10050：手机酒馆里 ST 的抽屉(3000)、
-       #movingDivs(4000)、toast 等都会盖住没有层级的 fixed 元素 */
-    z-index: 10050;
-    background: var(--SmartThemeBlurTintColor);
-    border: 1px solid var(--SmartThemeBorderColor);
-    border-radius: 10px;
-    box-shadow: 0 8px 24px var(--SmartThemeShadowColor);
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-}
-
-.quicker-api__model-quick-head {
-    flex: 0 0 auto;
-    overflow: hidden;
-    margin: 0;
-}
-
-.quicker-api__model-quick-menu {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    margin: 0;
-}
-
-/* 原生模型选择器（对齐 API 专页的模型选择栏）。
-   用系统控件渲染，长列表的滚动与分组交给浏览器，避免自绘浮层
-   在手机 WebView 上滚不动、定位错位的问题。 */
-.quicker-api__model-quick-picker {
-    padding: 4px 6px;
-}
-
-.quicker-api__model-quick-native {
-    width: 100%;
-    min-height: 2.4em;
-    font-size: 1em;
-    background: var(--SmartThemeBlurTintColor);
-    color: var(--SmartThemeBodyColor);
-    border: 1px solid var(--SmartThemeBorderColor);
-    border-radius: 6px;
-    padding: 6px 8px;
-    appearance: auto;
-    -webkit-appearance: menulist;
 }
 
 .quicker-api__model-quick-name {
